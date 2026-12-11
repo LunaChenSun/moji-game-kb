@@ -1,0 +1,33 @@
+# Dependencies & build/runtime temps
+node_modules/
+*.tmp
+*.log
+npm-debug.log*
+
+# Local environment & secrets (never commit!)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+cookies.*
+*secret*
+*credential*
+
+# Corpus & derived search indexes (code/data separation; sync via `npm run data:pack` / Releases)
+data/raw/
+data/processed/documents.json
+data/processed/*.pre-*.json
+data/processed/collect-report.json
+kbindex/*.json
+dist-data/
+
+# Keep empty runtime directories
+!data/processed/.gitkeep
+!kbindex/.gitkeep
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

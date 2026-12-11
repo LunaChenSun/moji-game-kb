@@ -1,0 +1,52 @@
+name: CI Hygiene & Privacy Check
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  syntax-and-hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Syntax check all JS files
+        run: |
+          node --check server.js
+          node --check frontend/app.js
+          for f in src/*.js src/collectors/*.js tests/*.js; do
+            echo "Checking $f"
+            node --check "$f"
+          done
+
+      - name: Block accidental large data files (>10MB)
+        run: |
+          BIG=$(find . -path './.git' -prune -o -path './node_modules' -prune -o -type f -size +10M -print)
+          if [ -n "$BIG" ]; then
+            echo "ERROR: Found files larger than 10MB in repository:"
+            echo "$BIG"
+            exit 1
+          fi
+
+      - name: Block accidental corpus/index commits
+        run: |
+          if [ -f "data/processed/documents.json" ] || ls kbindex/*.json >/dev/null 2>&1; then
+            echo "ERROR: Runtime corpus or index JSON files must not be committed to Git."
+            exit 1
+          fi
+
+      - name: Scan for leaked local paths or secrets
+        run: |
+          if grep -rnE '(C:\\Users\\|E:\\workbuddy|E:/workbuddy|E:/codex|sharecode=[A-Za-z0-9]{6,}|ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,})' \
+            --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=.github .; then
+            echo "ERROR: Potential local path, sharecode, or secret detected!"
+            exit 1
+          fi

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>墨籍 · 多游戏文字资料库</title>
+  <meta name="description" content="原神 · 绝区零 · 鸣潮 · 崩坏：星穹铁道 · 明日方舟 游戏内文本、角色档案、任务文案、书籍与官方资讯典藏检索。" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/style.css" />
+  <script>
+    // 首屏即在 <html> 上锁定主题，默认浅色 Bento 彩色便当盒，避免 FOUC 闪烁
+    (function () {
+      try {
+        var t = localStorage.getItem('kb-theme');
+        if (t !== 'light' && t !== 'dark') t = 'light';
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="spine" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <button class="brand" id="brand-home" type="button" title="返回墨籍首页">
+      <span class="seal" aria-hidden="true">籍</span>
+      <div class="brand-text">
+        <div class="brand-row">
+          <h1>墨籍 · 多游戏文字资料库</h1>
+          <span class="stat-pill" id="stat">载入馆藏中…</span>
+        </div>
+        <p id="subtitle">原神 · 绝区零 · 鸣潮 · 崩坏：星穹铁道 · 明日方舟 ｜ 角色 · 干员 · 任务 · 书籍 · 剧情典藏检索</p>
+      </div>
+    </button>
+
+    <div class="topbar-actions">
+      <button class="basket-btn" id="basket-btn" type="button" title="查看跨查询摘录篮">
+        <span>摘录篮</span>
+        <span class="cnt" id="basket-cnt">0</span>
+      </button>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换浅色 / 深色模式" title="切换浅色 / 深色模式">
+        <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2"></circle>
+          <path d="M12 2.5v2.4M12 19.1v2.4M4.4 4.4l1.7 1.7M17.9 17.9l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.4 19.6l1.7-1.7M17.9 6.1l1.7-1.7"></path>
+        </svg>
+        <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.5 14.3A8.5 8.5 0 1 1 9.7 3.5a6.6 6.6 0 0 0 10.8 10.8Z"></path>
+        </svg>
+        <span class="tt-label" id="tt-label">浅色</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="command-panel" aria-label="检索与筛选">
+      <div class="search-box">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          id="q"
+          type="search"
+          placeholder="搜索角色、干员、任务或拼音…"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="检索关键词"
+        />
+        <kbd class="kbd-hint" id="kbd-hint" title="按 / 快速聚焦搜索框">/</kbd>
+        <button id="clear" type="button" title="清空关键词 (Esc)" aria-label="清空" hidden>×</button>
+      </div>
+
+      <div class="filters game-filters" id="game-filters" role="group" aria-label="游戏范围"></div>
+      <div class="filters type-filters" id="filters" role="group" aria-label="内容类型"></div>
+
+      <div class="advanced-bar" aria-label="排序与高级选项">
+        <label class="adv-field">
+          <span class="filter-label">排序</span>
+          <select id="sort-select" class="sort-select" aria-label="排序方式">
+            <option value="relevance">按相关度</option>
+            <option value="length">按篇幅最长</option>
+            <option value="date">按收录最新</option>
+            <option value="title">按标题排序</option>
+          </select>
+        </label>
+        <label class="toggle-chip">
+          <input type="checkbox" id="native-only" />
+          <span>仅看原生文本</span>
+        </label>
+        <span class="syntax-tip">支持 <code>-排除词</code> · 繁体 · 别名（雷神 / 草神 / 公子 / 萨姆）</span>
+      </div>
+    </section>
+
+    <section class="results" id="results" aria-live="polite"></section>
+  </main>
+
+  <footer class="foot">
+    <span>数据来自游戏内文本、结构化资料库与官方资讯，仅供个人学习交流</span>
+  </footer>
+
+  <!-- 书籍级文档阅读器弹窗 -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-mask" data-close></div>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="m-title">
+      <header class="modal-head">
+        <div class="modal-titles">
+          <div class="modal-meta-row">
+            <button class="btn sm modal-back" id="m-back" type="button" hidden>← 上一篇</button>
+            <div class="modal-nav" id="m-nav" hidden>
+              <button class="btn xs" id="m-prev-res" type="button" title="上一条结果 (←)">◀</button>
+              <span class="nav-pos" id="m-res-pos"></span>
+              <button class="btn xs" id="m-next-res" type="button" title="下一条结果 (→)">▶</button>
+            </div>
+            <span class="badge game" id="m-game" hidden></span>
+            <span class="type" id="m-type"></span>
+            <span class="badge official" id="m-official" hidden>官方</span>
+            <span class="meta-chip" id="m-source" hidden></span>
+            <span class="meta-chip" id="m-date" hidden></span>
+            <span class="meta-chip" id="m-chars" hidden></span>
+          </div>
+          <h2 class="m-title" id="m-title"></h2>
+          <div class="modal-tags" id="m-tags" hidden></div>
+        </div>
+        <button class="modal-x" id="m-close" data-close type="button" title="关闭 (Esc)" aria-label="关闭">×</button>
+      </header>
+
+      <div class="modal-find" id="m-find-bar" hidden>
+        <svg class="find-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="m-find-q" type="text" placeholder="文内查找定位…" autocomplete="off" spellcheck="false" aria-label="文内查找" />
+        <span class="find-count" id="m-find-count"></span>
+        <button class="btn xs" id="m-find-prev" type="button" title="上一个 (Shift+Enter)">↑</button>
+        <button class="btn xs" id="m-find-next" type="button" title="下一个 (Enter)">↓</button>
+        <button class="btn xs" id="m-find-clear" type="button" title="清除文内查找" hidden>清空</button>
+      </div>
+
+      <div class="modal-scroll" id="m-scroll">
+        <nav class="doc-toc" id="m-toc" aria-label="章节目录" hidden></nav>
+        <div class="speaker-bar" id="m-speakers" aria-label="说话人筛选" hidden></div>
+        <article class="modal-body" id="m-body"></article>
+        <section class="modal-related" id="m-related" hidden></section>
+      </div>
+
+      <footer class="modal-foot">
+        <button class="btn" id="m-basket-toggle" type="button">☆ 加入摘录</button>
+        <button class="btn" id="m-export-md" type="button">导出 Markdown</button>
+        <button class="btn" id="m-copy" type="button">复制全文</button>
+        <button class="btn" id="m-share" type="button">复制分享链接</button>
+        <a class="btn primary-link" id="m-source-link" target="_blank" rel="noopener" hidden>来源 ↗</a>
+        <span class="m-hint" id="m-hint"></span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- 跨查询摘录篮弹窗 -->
+  <div class="modal" id="basket-modal" hidden>
+    <div class="modal-mask" data-close-basket></div>
+    <div class="modal-box modal-box-sm" role="dialog" aria-modal="true" aria-labelledby="bm-title">
+      <header class="modal-head">
+        <div class="modal-titles">
+          <h2 class="m-title" id="bm-title">跨查询摘录篮</h2>
+        </div>
+        <button class="modal-x" id="bm-close" data-close-basket type="button" title="关闭 (Esc)" aria-label="关闭">×</button>
+      </header>
+      <div class="modal-scroll" id="bm-body"></div>
+      <footer class="modal-foot">
+        <button class="btn" id="bm-export-md" type="button">合并导出 MD</button>
+        <button class="btn" id="bm-export-json" type="button">合并导出 JSON</button>
+        <button class="btn" id="bm-clear" type="button">清空摘录篮</button>
+      </footer>
+    </div>
+  </div>
+
+  <button class="back-top" id="back-top" type="button" title="回到顶部" aria-label="回到顶部" hidden>↑</button>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/t2s.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

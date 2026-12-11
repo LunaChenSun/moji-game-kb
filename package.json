@@ -1,0 +1,27 @@
+{
+  "name": "genshin-kb",
+  "version": "0.1.0",
+  "description": "墨籍 · 二次元多游戏文字资料库：多源采集 + 统一 Schema + 高精度中文检索 + Bento 交互前端",
+  "license": "MIT",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "collect": "node src/collect-all.js",
+    "refresh:news": "node src/refresh-news.js",
+    "build-index": "node src/build-index.js",
+    "data:status": "node src/data-snapshot.js status",
+    "data:pack": "node src/data-snapshot.js pack",
+    "data:unpack": "node src/data-snapshot.js unpack",
+    "search": "node src/search-cli.js",
+    "test": "node tests/regression.js",
+    "smoke": "node tests/smoke.js",
+    "deploy:check": "node tests/regression.js --strict && node tests/smoke.js"
+  },
+  "dependencies": {
+    "genshin-db": "^5.2.15",
+    "honkai-star-rail-db": "^1.15.0",
+    "minisearch": "^6.3.0",
+    "pinyin-pro": "^3.29.5",
+    "zzz-data": "^0.0.1"
+  }
+}
